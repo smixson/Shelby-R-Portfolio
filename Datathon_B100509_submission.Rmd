@@ -1,0 +1,279 @@
+---
+title: "Datathon Poject"
+author: "B100509"
+date: "2023-12-06"
+output:
+  word_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# New Focus Areas for Alcohol Change UK 
+
+# Narrative 
+
+## Data Story 
+
+### Background  
+
+Alcohol related disease and death is a consistent problem in the United Kingdom. Alcohol-related liver disease makes up 60% of all liver diseases (The Lancet Gastroenterology & Hepatology, 2022). Alcohol specific deaths continue to rise. in 2021, there were 9,641 deaths from alcohol-specific causes, the highest number on record (Office for National Statistics, 2021). Norway has lower per capita alcohol consumption than any western European or Scandinavian Country and lower per capital hospital utilization for alcoholic liver disease than the UK (OECD, 2023), making Norway a good example to look to when evaluating policy. As the leading charity in the UK working towards smarter alcohol consumption, Alcohol Change UK should look to the example of Norway for ideas around lowering alcohol consumption.
+
+In 2016 alcohol rose to become the leading risk factor for ill health, early mortality, and disability among those aged 15 to 49 globally (Griswold et al., 2018). Of the 7,565 alcohol specific deaths across the UK in 2019, alcoholic liver disease accounted for 77% of alcohol-specific deaths, followed by mental and behavioral disorders (MBD) due to use of alcohol which accounted for 13% (The Lancet Gastroenterology & Hepatology, 2022). The Office for National Statistics reported 9,641 deaths in 2021, the highest on record and a 27·4% increase since 2019 (n=7565) (Office for National Statistics, 2021).
+
+Norway has very strict regulations on where and when alcohol is sold. Alcoholic beverages containing more than 4% alcohol are only allowed to be sold in the government owned wine monopoly stores. These stores are only open Monday-Friday until 6 pm, and until 4pm on Saturdays (Nikel, 2020). Beer and beverages containing less than 4% alcohol may be sold in grocery stores, but sales are restricted to the times of Monday-Friday until 8pm, and on Saturdays until 6pm (Nikel, 2020). It is not legal to market alcoholic beverages to consumers in Norway (Helsedirektoratet, 2016). In Norway, drinks between 4.7% ABV and 22% ABV are taxed at a rate of NOK 5.11 per volume percent and liter, making alcohol prices high compared to other countries (The Norwegian Tax Administration, 2023). These strict laws could be one contributing factor to Norway’s lower rates of alcohol consumption. 
+
+
+### The Data & Visualizatons
+
+```{r}
+
+##Install packages and Load all libraries used 
+library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(ggdark)
+library(gghighlight)
+library(ggforce)
+#Identify working directory with 
+getwd()
+```
+
+
+#### Alcohol Consumption Data
+
+To show a comparison of the level of alcohol consumed in Western Europe, Scandinavia, and the UK, the Organization for Economic Cooperation and Development’s (OECD) Non-medical determinants of health dataset (OECD, 2023) is used. Western Europe and Scandinavia were chosen for a more comparable social context population. It shows that Norway has significantly lower levels of alcohol consumption than its counterparts.  
+```{r Alcohol_Consumption, fig.width=8,fig.height=4}
+#Load the first data file
+     # My first data file is  created from the OECD's Non-Medical Determinants of Health data frame.
+         #It includes data on alcohol consumption in the form of liters per capita for:
+             # Norway & Scandinavia
+             # The United Kingdom
+        #It can be found online here: https://stats.oecd.org/viewhtml.aspx?datasetcode=HEALTH_LVNG&lang=en 
+     # My saved file is in my R project folder which is my working directory
+     # I will call this data frame "alcohol_consumption" 
+alcohol_consumption <- read_csv("AlcoholConsumption.csv")
+#View the data frame
+View(alcohol_consumption)
+
+
+#Plot the data
+alcohol_consumption %>% 
+     ggplot(aes(x=Year, y=LitersPerCap, fill = Country)) +
+         geom_line(aes(color = Country),
+                   size = 1)+
+         labs(title = "Alcohol Consumption in Western Europe, Scandinavia, & The United Kingdom", 
+             x = "Years", 
+             y = "Liters per Capita")+ 
+         scale_colour_brewer(palette="Set3")+       
+         dark_theme_classic()
+
+```
+
+This data shows that Norway has significantly lower levels of alcohol consumption than its counterparts. 
+
+```{r Norway_Consumption, fig.width=8,fig.height=4}
+#Highlight out Norway through formatting the chart 
+alcohol_consumption %>% 
+     ggplot(aes(x=Year, y=LitersPerCap, fill = Country)) +
+         geom_line(aes(color = Country),
+                   size = 1)+
+         labs(title = "Alcohol Consumption in Western Europe, Scandinavia, and The United Kingdom", 
+               x = "Years", 
+               y = "Liters per Capita")+ 
+         gghighlight(min(LitersPerCap) < 5.7)+
+         dark_theme_classic()
+```
+
+#### Hospial Utilization Data 
+
+The OECD’s hospital utilization data for number of hospital discharges by diagnostic categories was selected to illustrate the problem of alcohol consumption and the impact of alcohol on the health. Alcoholic liver disease was chosen because it is the number one cause of alcohol specific deaths in the UK (Office for National Statistics, 2022). The number of discharges for MBD due to alcohol was also used to get a more complete picture of alcohol utilization data. Norway is compared to the UK because of Norway’s lower rates of hospital utilization for alcoholic liver disease, and their drastically lower levels of alcohol consumption per capita.
+
+The number of annual discharges for hospital utilization for MBD due to alcohol in Norway had a large rise in number from 2010 to 2011.  In 2010 Norway had 4,206 discharges and in 2011 they jumped up to 9,430 meaning the number of MBD due to alcohol more than doubled (Office for National Statistics, 2021). In 2011, Norway began including data from psychiatric hospitals in their data (OECD, 2023). In the UK, psychiatric hospital data is not reported for Scotland (OECD, 2023). This could greatly impact the results of utilization reporting, as Scotland is a region of the UK with higher levels of alcohol consumption compared to England (Population Health Directorate, 2020) and the highest level of alcohol specific deaths of any region of the UK (Office for National Statistics, 2022). Without including Scotland’s number of annual discharges for hospital utilization for MBD due to alcohol, the UK is lacking a clear picture of the burden of alcohol consumption on hospital utilization. Accurate measurement is critical for tackling public health issues, and better measurement policy should be a priority for the UK government. 
+
+```{r Hospital_Utilizations, fig.width=9,fig.height=4 }
+
+#My second data file contains data from the Health care utilization dataset from the OECD found here: https://stats.oecd.org/viewhtml.aspx?datasetcode=HEALTH_PROC&lang=en# 
+##it includes data from the UK and Norway 
+##it includes number of hospital discharges from two Utilization measures:
+###Mental and behavioural disorders due to alcohol
+###Alcoholic liver disease
+##the data ranges from 2000-2018 
+
+#Load the 2nd data file 
+Hospital_Discharges <- read_csv("Utilization_HospitalDischarges_NO.UK.csv") 
+#View second data file
+View(Hospital_Discharges)
+
+#Chart Number of Discharges 
+Hospital_Discharges %>% 
+     ggplot(aes(x=Year, y=N_HospitalDischarges)) +
+         geom_line(aes(color = Country,
+                linetype = Variable),
+                size = 1)+
+         scale_colour_brewer(palette="Accent")+ 
+         labs(title = "Hospital Discharges for Alcohol Related Visits", 
+                  x = "Years", 
+                  y = "Number of Hospital Discharges")+
+         dark_theme_classic()
+
+#Unfortunately, this data is not per capita, so it does not a full picture
+##Merge it with population data and adjust the number of discharges to be per capita 
+
+#Load the population data for Norway and the UK 
+Population_Data <- read_csv("Population_NO_UK_2000.2018.csv") 
+#view second data file
+View(Population_Data)
+#Merge the two files 
+Discharges_Populations <- merge(Hospital_Discharges,Population_Data,by=c("Year","Country")) 
+  view(Discharges_Populations)
+  
+#Add column with the the per capita number of discharges to the data frame 
+##To calculate the per capita numbers, divide the number of discharges by the population then multiply by 100,000
+##Save data frame with the new name Discharges_PerCapita
+Discharges_Populations$N_HospitalDischarges / Discharges_Populations$Population
+#Create a duplicate of the Discharges_Popuation datafame to store the new column
+##This dataframe will include the discharges per capita column and will be named Discharges_PerCapita
+Discharges_PerCapita <- Discharges_Populations
+#Add the discharges per capita column 
+Discharges_PerCapita$N_DischargesPerCap <- Discharges_Populations$N_HospitalDischarges / Discharges_Populations$Population
+#Multiply by 100,000
+Discharges_PerCapita$N_DischargesPerCap <- Discharges_PerCapita$N_DischargesPerCap *100000
+
+     view(Discharges_PerCapita)
+
+#Chart the per capita hospital discharges for our alcohol related discharges
+Discharges_PerCapita %>% 
+     ggplot(aes(x=Year, y=N_DischargesPerCap)) +
+          geom_line(aes(color = Country,
+                     linetype = Variable),
+                     size = 1)+
+          scale_colour_brewer(palette="Accent")+ 
+          labs(title = "Per Capita Hospital Discharges for Alcohol Related Visits", 
+                   x = "Years", 
+                   y = "Number of Hospital Discharges per capita")+ 
+           dark_theme_classic()
+  
+
+```
+
+
+#### Map 
+
+To show the importance of including Scotland’s psychiatric hospital data, data from the Office for National Statistics on Alcohol-specific deaths in the UK (Office for National Statistics, 2022) was used in conjunction with geography data from the Office for National Statistics (Office for National Statistics Open Data Geography, 2018) to create this density map showing the alcohol specific deaths per capita of the different regions of the UK. This map shows how Scotland has higher rates of alcohol-specific deaths than other regions of the UK.  
+
+
+```{r Load_Packages}
+#Make a map showing alcohol specific deaths across the UK 
+#Install and load packages
+
+library(maps)
+library(mapdata)
+library(ggmap)
+#sf package to use shape files, for making maps 
+library(rnaturalearth) # for map data
+library(sf) # for manipulation of simple features objects
+
+```
+
+
+```{r Load_Deaths_Data}
+#Load data by region for alcohol specific deaths in the UK 
+     #this data is from the Office for National Statistics
+         #it can be found   here:https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/bulletins/alcoholspecificdeathsintheuk/2021registrations
+UK_deaths <- read.csv("UK_alcohol_deaths_2021.csv")
+view(UK_deaths)
+
+#Load UK shape file with information for UK regions 
+##This data is from The UK's official Office for National Statistics Open Data Geography Site 
+##It can be found here: https://geoportal.statistics.gov.uk/search?collection=Dataset
+##Save data frame to the name UKshape
+UKshape <- read_sf("UKshape/NUTS_Level_1_January_2018_FCB_in_the_United_Kingdom.shp")
+view(UKshape)
+
+#Test the data and plot the UK
+plot(UKshape) 
+
+```
+
+
+
+```{r Plot_Map, fig.width=6,fig.height=6}
+#Join the map data with the alcohol specific deaths data 
+map_joined <- UKshape %>%
+       # join 
+       left_join(UK_deaths, by = c("nuts118nm" = "Area.name")) %>%
+       view(map_joined)
+
+head(map_joined)
+view(map_joined)
+
+#Rename the column "Age.standardised.rate.per.100,000"
+##dplyr helps with this
+map_joined <- map_joined %>% 
+     rename("DeathsPer100k" = "Age.standardised.rate.per.100.000")
+
+view(map_joined)
+head(map_joined)
+
+#Rename the column "nuts118nm" to be "Region"
+map_joined <- map_joined %>% 
+     rename("Region" = "nuts118nm") %>% 
+      view(map_joined)
+
+head(map_joined)
+view(map_joined)
+
+#PlotAlcohol Specific Deaths in the Regions of the UK
+##You can reverse the order of the color by adding direction = -1 
+map_joined %>% 
+     ggplot() +
+         geom_sf(aes(fill = DeathsPer100k), color="white")+
+         labs(title = "Alcohol Specific Deaths in the Regions of the UK")+
+         scale_fill_viridis_c(name = "Deaths Per 100k", 
+                              direction= -1)+
+         dark_theme_classic()
+```
+
+
+### Recommendations 
+
+As the UK’s leading alcohol charity, Alcohol Change (AC) should include higher taxes, restricted advertising, restricted sales, and better measurement in their change strategy to reduce alcohol harm in the UK. These improvements would align with two of AC’s focus areas (Alcohol Change, 2018), including better policies and regulation and improved knowledge.  
+
+First, AC should review policies regarding increased taxation on alcohol products to discourage excessive consumption and generate revenue for public health initiatives. AC should also advocate for the UK to examine options for stricter regulations on the sale and distribution of alcoholic beverages, including limitations on availability and hours of sale as well as stricter regulations on alcohol advertising. Advertising, particularly targeting vulnerable populations, should be regulated, to minimize the influence of marketing on alcohol consumption patterns. Finally, AC should review protocols for hospital utilization and other data collection to promote comprehensive data collection on alcohol consumption and alcohol related healthcare utilization, especially concerning MBD due to alcohol. AC should promote better measurement by advocating for the inclusion of psychiatric hospital data to be included from every region of the UK. If steps are taken to promote these policy actions, AC could help to shift cultural norms, improve knowledge base for alcohol related harm, and support improved drinking behaviors.  
+
+# Reflective Practice 
+
+When deciding on data to look at, I wanted to focus on Norway because I recently moved to here. I initially chose to look at Hospital Utilization data for alcoholic liver disease, because I saw how Norway’s numbers for utilization were rising year after year. The number of discharges for MBD due to alcohol was also used to get a more complete picture of alcohol utilization data. I chose to use data from 2000-2018 because the UK stopped reporting Utilization data for Alcoholic Liver Disease and MBD due to alcohol, therefore this was the longest period with data for me to present. For my second dataset, I selected the OECD’s Non-medical determinants of health data to show a comparison of the level of alcohol consumed in Western Europe, Scandinavia, and the UK (OECD, 2023). I used data from 2018-2023 to be consistent with my utilization data. I chose to present the data in a line graph to present the levels of alcohol consumption of the 18-year period. Alcohol consumption has been rising in Western Europe, the UK, and Scandinavia over the years, and I wanted to present this information with my visual.  The data was adjusted to per capita data so that the data would be more comparable. For this I used yearly population data for the UK and Norway from Macrotrends LLC (Macrotrends LLC, 2023). This was done by dividing the number of deaths each year by the population each year, saving this information to a new column in the data frame, and then multiplying the number by 100,000.   
+
+I reviewed the data and saw that the numbers for both alcohol consumption and utilization were on the rise. I thought this was interesting, because, here in Norway, we have such strict laws, and I thought this discovery meant that these laws have not been working. That was my assumption. However, after comparing Norway to other countries through charting, I found that Norway seems to be doing a really good job. I proved myself wrong, Norway's alcohol consumption, while still on the rise, is drastically less than the other countries. This really showed me to look more carefully at data before making assumptions especially when it comes to how policy impacts society.    
+
+I know that a lot of other factors can contribute to how much alcohol consumers are drinking, and the cultures of Norway and the UK are different. People in Norway are generally very active and health conscience, and Norway is an extremely wealth country with a small population. I would like to know if other factors such as socioeconomic status, culture, or other elements impact the differences in alcohol consumption rates. Because negative outcomes due to alcohol disproportionately impact lower socioeconomic class people due to the alcohol harm paradox, it would be interesting to look at Norway’s per capita GDP, quality of life, and other indicators in conjunction with utilization and consumption. Examining other factors would help to get a more complete picture of this issue.    
+
+This process was valuable in learning about R. Creating my visualizations and learning how I could change the colors, labels, and themes was particularly enjoyable. The coding practice activities from the first few weeks of the course were a great foundation for me to then go explore the internet for more packages, more ideas for changing colors, and find different ways to visualize the data. For example, I found the “gghighlight” package to help call out the UK and Norway in my alcohol consumption visualization. When coding, I realized it is important to look at the big picture. I realized that when I adjusted my healthcare utilization data to include hospital discharges per capita for my presentation, I neglected to multiply my results by 100,000 after dividing. I also found it interesting that there are many ways to accomplish the same task in R, and I would like to learn more about when it is best to do things a certain way and why. For example, there are different ways to read data files into r and create a data frame. I had some trouble consistently loading files from my working directory (WD), until I set my WD to be a project folder that also contained my saved R file. Though there are many things I would have done differently were I to start fresh, I am glad I was able to learn through experience. I feel that I have come very far, yet there is an infinite way for me to go.   
+
+# References 
+
+1.	Alcohol Change. (2018). Alcohol Change Report. https://s3.eu-west-2.amazonaws.com/sr-acuk-craft/documents/AC-Lauch-report-online.pdf
+2.	Alcohol Change UK. (n.d.). Alcohol Change UK strategy.pdf. Retrieved December 12, 2023, from https://s3.eu-west-2.amazonaws.com/sr-acuk-craft/documents/Alcohol-Change-UK-strategy.pdf
+3.	British Liver Trust. (n.d.). Alcohol-related liver disease (ARLD). British Liver Trust. Retrieved December 11, 2023, from https://britishlivertrust.org.uk/information-and-support/liver-conditions/alcohol-related-liver-disease/
+4.	Griswold, M. G., Fullman, N., Hawley, C., Arian, N., Zimsen, S. R. M., Tymeson, H. D., Venkateswaran, V., Tapp, A. D., Forouzanfar, M. H., Salama, J. S., Abate, K. H., Abate, D., Abay, S. M., Abbafati, C., Abdulkader, R. S., Abebe, Z., Aboyans, V., Abrar, M. M., Acharya, P., … Gakidou, E. (2018). Alcohol use and burden for 195 countries and territories, 1990–2016: A systematic analysis for the Global Burden of Disease Study 2016. The Lancet, 392(10152), 1015–1035. https://doi.org/10.1016/S0140-6736(18)31310-2
+5.	Helsedirektoratet. (n.d.). Prohibition of alcohol advertising in Norway. Helsedirektoratet. Retrieved December 1, 2023, from https://www.helsedirektoratet.no/tema/alkohol
+6.	Helsedirektoratet. (2008, February). Alkoholloven med kommentarer. Helsedirektoratet. https://www.helsedirektoratet.no/rundskriv/alkoholloven
+7.	Helsedirektoratet. (2016, May 10). Forbud mot alkoholreklame. Helsedirektoratet. https://www.helsedirektoratet.no/tema/alkohol/forbud-mot-alkoholreklame
+8.	Macrotrends LLC. (2023a). Norway Population 1950-2023. Macrotrends. https://www.macrotrends.net/countries/NOR/norway/population
+9.	Macrotrends LLC. (2023b). U.K. Population 1950-2023. Macrotrends. https://www.macrotrends.net/countries/GBR/united-kingdom/population
+10.	Nikel, D. (2020, July 29). Alcohol in Norway: Regulations, Tax Rates & Where to Buy It. Life in Norway. https://www.lifeinnorway.net/alcohol-in-norway/
+11.	OECD. (2023a). Healthcare Utilisation. https://stats.oecd.org/viewhtml.aspx?datasetcode=HEALTH_PROC&lang=en#
+12.	OECD. (2023b, July 23). OECD Health Statistics 2023 Definitions, Sources and Methods. https://stats.oecd.org/viewhtml.aspx?datasetcode=HEALTH_PROC&lang=en#
+13.	Office for National Statistics. (2021). Alcohol-specific deaths in the UK - Office for National Statistics. https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/bulletins/alcoholspecificdeathsintheuk/2021registrations
+14.	Office for National Statistics. (2022, December 8). Alcohol-specific deaths in the UK. ONS. https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/bulletins/alcoholspecificdeathsintheuk/2021registrations
+15.	Office for National Statistics Open Data Geography. (2018, January). Open Geography Portal. https://geoportal.statistics.gov.uk/search?collection=Dataset
+16.	Population Health Directorate. (2020, February 21). Scottish Health Survey 2018: Main report—Revised 2020. The Scottish Government. http://www.gov.scot/publications/scottish-health-survey-2018-volume-1-main-report/pages/24/
+17.	The Lancet Gastroenterology & Hepatology. (2022). Digging deeper into alcohol-related deaths. The Lancet Gastroenterology & Hepatology, 7(2), 107. https://doi.org/10.1016/S2468-1253(21)00479-9
+18.	The Norwegian Tax Administration. (2023, September). Alcoholic beverage tax. The Norwegian Tax Administration. https://www.skatteetaten.no/en/business-and-organisation/vat-and-duties/excise-duties/about-the-excise-duties/alcoholic-beverage-tax/
+19.	WHO. (2023). Harmful use of alcohol. https://www.who.int/health-topics/alcohol
+
