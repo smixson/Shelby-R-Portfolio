@@ -18,8 +18,15 @@ This coursework used a teaching extract of the Behavioral Risk Factor Surveillan
 | Age 65+ vs under 65 | 3.56 | 3.50–3.61 |
 | Female vs male, as recorded | 1.54 | 1.52–1.56 |
 | Active vs inactive | 0.69 | 0.67–0.70 |
+| Square root of BMI, one-unit increase | 1.94 | 1.91–1.97 |
 
 The adjusted model also found higher odds of reported arthritis with higher BMI. The BMI coefficient applies to a one-unit change on the square-root BMI scale, not a one-point increase in raw BMI.
+
+## Code example
+
+[analysis-example.R](analysis-example.R) is a cleaned, dependency-free excerpt adapted from the coursework. It takes a local, authorized teaching extract with columns `arthritis`, `female`, `age65plus`, `active` (all coded 0 or 1), and `bmi` (positive numeric). Run `Rscript analysis-example.R /path/to/extract.csv`. It checks input fields, creates labeled factors, reports contingency tables and within-group proportions, runs Pearson and Welch comparisons, and fits the adjusted model. The example uses Wald confidence intervals, which can differ slightly from the original report.
+
+The estimates above are from the original coursework output table. The portfolio script has not been rerun against the course extract, which is not included.
 
 ## Interpretation and next steps
 
